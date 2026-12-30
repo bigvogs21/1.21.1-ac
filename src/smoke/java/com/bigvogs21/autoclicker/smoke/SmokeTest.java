@@ -44,6 +44,7 @@ public final class SmokeTest implements ClientModInitializer {
 	private int step;
 	private long waitUntil;
 	private boolean finished;
+	private float sideHealth;
 
 	@Override
 	public void onInitializeClient() {
@@ -140,30 +141,35 @@ public final class SmokeTest implements ClientModInitializer {
 			case 7 -> {
 				attacks.clear();
 				pressToggle();
-				next(80);
+				next(4);
 			}
 			case 8 -> {
+				// The weapon starts recharged, so only the first swing may sweep.
+				sideHealth = health(client, "side");
+				next(80);
+			}
+			case 9 -> {
 				pressToggle();
 				checkGaps(5);
 				screenshot(client, "choppy.png");
 				next(20);
 			}
-			case 9 -> {
+			case 10 -> {
 				check(health(client, "front") < HEALTH, "choppy hurts the target");
-				check(health(client, "side") == HEALTH, "choppy does not sweep");
+				check(health(client, "side") == sideHealth, "choppy does not sweep after the first swing");
 				AutoclickerClient.config().setStyle(AttackStyle.FULL_SWEEP);
 				attacks.clear();
 				pressToggle();
 				next(80);
 			}
-			case 10 -> {
+			case 11 -> {
 				pressToggle();
 				checkGaps(13);
-				check(health(client, "side") < HEALTH, "full sweep also hurts the mob beside the target");
+				check(health(client, "side") < sideHealth, "full sweep also hurts the mob beside the target");
 				attacks.clear();
 				next(40);
 			}
-			case 11 -> {
+			case 12 -> {
 				check(attacks.isEmpty(), "turning it off stops the swings");
 				LOGGER.info("SMOKE PASS");
 				finished = true;
