@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "autoclicker",
+	"version": "${version}",
+	"name": "Autoclicker",
+	"description": "Swings your weapon at a set number of game ticks.",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.bigvogs21.autoclicker.AutoclickerClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

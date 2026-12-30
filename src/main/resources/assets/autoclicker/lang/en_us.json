@@ -1,0 +1,9 @@
+{
+	"key.categories.autoclicker": "Autoclicker",
+	"key.autoclicker.toggle": "Turn on/off",
+	"key.autoclicker.faster": "Fewer ticks between swings",
+	"key.autoclicker.slower": "More ticks between swings",
+	"message.autoclicker.on": "Autoclicker on: every %s ticks",
+	"message.autoclicker.off": "Autoclicker off",
+	"message.autoclicker.interval": "Autoclicker: every %s ticks"
+}
