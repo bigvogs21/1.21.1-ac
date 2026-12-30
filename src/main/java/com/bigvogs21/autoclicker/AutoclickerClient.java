@@ -1,10 +1,12 @@
 package com.bigvogs21.autoclicker;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,10 +20,10 @@ import org.slf4j.LoggerFactory;
 
 public final class AutoclickerClient implements ClientModInitializer {
 	private static final Logger LOGGER = LoggerFactory.getLogger("autoclicker");
-	/** A sword recharges in 12.5 ticks, so 13 gives full-strength hits. */
-	private static final int DEFAULT_INTERVAL = 13;
 
-	private final SwingTimer timer = new SwingTimer(DEFAULT_INTERVAL);
+	private static AutoclickerConfig config;
+
+	private final SwingTimer timer = new SwingTimer();
 	private boolean enabled;
 
 	private KeyMapping toggleKey;
@@ -30,6 +32,7 @@ public final class AutoclickerClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		config = AutoclickerConfig.load(FabricLoader.getInstance().getConfigDir().resolve("autoclicker.json"));
 		toggleKey = registerKey("toggle", GLFW.GLFW_KEY_R);
 		fasterKey = registerKey("faster", GLFW.GLFW_KEY_LEFT_BRACKET);
 		slowerKey = registerKey("slower", GLFW.GLFW_KEY_RIGHT_BRACKET);
@@ -38,6 +41,18 @@ public final class AutoclickerClient implements ClientModInitializer {
 		// Never carry on clicking after leaving a world or joining another one.
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> enabled = false);
 		LOGGER.info("Autoclicker ready");
+	}
+
+	public static AutoclickerConfig config() {
+		return config;
+	}
+
+	/** Describes the selected style's delay, such as "Time between swings: 5 ticks (0.25 s)". */
+	static Component delayText(AutoclickerConfig config) {
+		AttackStyle style = config.style();
+		int delay = config.delay(style);
+		return Component.translatable("delay.autoclicker." + style.key(), delay,
+				String.format(Locale.ROOT, "%.2f", delay / 20.0));
 	}
 
 	private static KeyMapping registerKey(String name, int defaultKey) {
@@ -53,7 +68,8 @@ public final class AutoclickerClient implements ClientModInitializer {
 
 		handleKeys(player);
 
-		if (enabled && !client.isPaused() && timer.tick(canSwing(client, player))) {
+		if (enabled && !client.isPaused() && timer.tick(config.style(), config.delay(config.style()),
+				player.getAttackStrengthScale(0) >= 1, canSwing(client, player))) {
 			swing(client, player);
 		}
 	}
@@ -63,20 +79,22 @@ public final class AutoclickerClient implements ClientModInitializer {
 			enabled = !enabled;
 			timer.reset();
 			player.displayClientMessage(enabled
-					? Component.translatable("message.autoclicker.on", timer.interval())
+					? Component.translatable("message.autoclicker.on",
+							Component.translatable("style.autoclicker." + config.style().key()))
 					: Component.translatable("message.autoclicker.off"), true);
 		}
 		while (fasterKey.consumeClick()) {
-			changeInterval(player, -1);
+			changeDelay(player, -1);
 		}
 		while (slowerKey.consumeClick()) {
-			changeInterval(player, 1);
+			changeDelay(player, 1);
 		}
 	}
 
-	private void changeInterval(LocalPlayer player, int change) {
-		timer.setInterval(timer.interval() + change);
-		player.displayClientMessage(Component.translatable("message.autoclicker.interval", timer.interval()), true);
+	private static void changeDelay(LocalPlayer player, int change) {
+		config.setDelay(config.style(), config.delay(config.style()) + change);
+		config.save();
+		player.displayClientMessage(delayText(config), true);
 	}
 
 	/** Same limits as a normal left click, plus: never while aiming at a block, so nothing gets broken. */

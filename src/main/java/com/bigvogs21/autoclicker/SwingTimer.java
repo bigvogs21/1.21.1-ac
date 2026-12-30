@@ -2,45 +2,39 @@ package com.bigvogs21.autoclicker;
 
 /** Counts game ticks and says when the next swing is due. */
 public final class SwingTimer {
-	public static final int MIN_INTERVAL = 1;
-	public static final int MAX_INTERVAL = 200;
+	private int ticksSinceSwing;
+	private int ticksRecharged;
 
-	private int interval;
-	private int ticksUntilSwing;
-
-	public SwingTimer(int interval) {
-		setInterval(interval);
+	public SwingTimer() {
+		reset();
 	}
 
-	public int interval() {
-		return interval;
-	}
-
-	/** Sets the ticks from one swing to the next. A shorter interval also shortens the current wait. */
-	public void setInterval(int ticks) {
-		interval = Math.clamp(ticks, MIN_INTERVAL, MAX_INTERVAL);
-		ticksUntilSwing = Math.min(ticksUntilSwing, interval);
-	}
-
-	/** Makes the next tick swing immediately. */
+	/** Forgets earlier swings, so that a choppy swing is due on the next tick. */
 	public void reset() {
-		ticksUntilSwing = 0;
+		ticksSinceSwing = AttackStyle.CHOPPY.maxDelay;
+		ticksRecharged = 0;
 	}
 
 	/**
 	 * Call once per game tick.
 	 *
+	 * @param recharged whether the weapon is at full strength
 	 * @param canSwing whether a swing is possible now; a due swing waits until it is
 	 * @return true if the player should swing on this tick
 	 */
-	public boolean tick(boolean canSwing) {
-		if (ticksUntilSwing > 0) {
-			ticksUntilSwing--;
-		}
-		if (ticksUntilSwing > 0 || !canSwing) {
+	public boolean tick(AttackStyle style, int delay, boolean recharged, boolean canSwing) {
+		ticksSinceSwing = Math.min(ticksSinceSwing + 1, AttackStyle.CHOPPY.maxDelay);
+		ticksRecharged = recharged ? Math.min(ticksRecharged + 1, AttackStyle.FULL_SWEEP.maxDelay + 1) : 0;
+
+		boolean due = switch (style) {
+			case CHOPPY -> ticksSinceSwing >= delay;
+			case FULL_SWEEP -> ticksRecharged > delay;
+		};
+		if (!due || !canSwing) {
 			return false;
 		}
-		ticksUntilSwing = interval;
+		ticksSinceSwing = 0;
+		ticksRecharged = 0;
 		return true;
 	}
 }
