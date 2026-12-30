@@ -3,15 +3,19 @@
 	"id": "autoclicker",
 	"version": "${version}",
 	"name": "Autoclicker",
-	"description": "Swings your weapon at a set number of game ticks.",
+	"description": "Swings your weapon for you, with choppy or full sweep timing.",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["com.bigvogs21.autoclicker.AutoclickerClient"]
+		"client": ["com.bigvogs21.autoclicker.AutoclickerClient"],
+		"modmenu": ["com.bigvogs21.autoclicker.ModMenuIntegration"]
 	},
 	"depends": {
 		"fabricloader": ">=0.16.0",
 		"minecraft": "1.21.1",
 		"java": ">=21",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }

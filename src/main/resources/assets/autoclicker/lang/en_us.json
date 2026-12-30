@@ -1,9 +1,17 @@
 {
 	"key.categories.autoclicker": "Autoclicker",
 	"key.autoclicker.toggle": "Turn on/off",
-	"key.autoclicker.faster": "Fewer ticks between swings",
-	"key.autoclicker.slower": "More ticks between swings",
-	"message.autoclicker.on": "Autoclicker on: every %s ticks",
+	"key.autoclicker.faster": "Shorter delay",
+	"key.autoclicker.slower": "Longer delay",
+	"message.autoclicker.on": "Autoclicker on: %s",
 	"message.autoclicker.off": "Autoclicker off",
-	"message.autoclicker.interval": "Autoclicker: every %s ticks"
+	"screen.autoclicker.title": "Autoclicker Settings",
+	"option.autoclicker.style": "Attack style",
+	"option.autoclicker.keys": "Change Keys...",
+	"style.autoclicker.choppy": "Choppy",
+	"style.autoclicker.choppy.tooltip": "Swings at a fixed speed, even if your weapon hasn't recharged. Fast swings hit weaker.",
+	"style.autoclicker.full_sweep": "Full Sweep",
+	"style.autoclicker.full_sweep.tooltip": "Waits for your weapon to recharge fully. Swords sweep if you're on the ground and not sprinting.",
+	"delay.autoclicker.choppy": "Time between swings: %s ticks (%s s)",
+	"delay.autoclicker.full_sweep": "Extra delay after recharge: %s ticks (%s s)"
 }

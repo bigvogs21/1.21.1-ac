@@ -1,5 +1,8 @@
 name: build
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -21,19 +24,15 @@ jobs:
           name: autoclicker
           path: build/libs/*.jar
           if-no-files-found: error
-      - name: Start the game with the mod
+      - name: Test in the real game
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 600 xvfb-run -a ./gradlew runClient > client.log 2>&1 &
-          pid=$!
-          for _ in $(seq 120); do
-            if grep -q 'Autoclicker ready' client.log && grep -q 'blocks.png-atlas' client.log; then
-              sleep 10
-              kill -0 $pid || { echo 'Game closed after loading'; tail -100 client.log; exit 1; }
-              grep 'Autoclicker ready' client.log
-              exit 0
-            fi
-            kill -0 $pid 2>/dev/null || break
-            sleep 4
-          done
-          echo 'The game did not finish loading'; tail -150 client.log; exit 1
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 600 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runSmoke > client.log 2>&1 || true
+          grep 'SMOKE' client.log || true
+          grep -q 'SMOKE PASS' client.log || { tail -150 client.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: run/smoke/screenshots/*.png
+          if-no-files-found: ignore
